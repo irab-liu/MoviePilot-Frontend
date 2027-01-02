@@ -1,10 +1,14 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Composer } from 'vue-i18n'
 
 /** 本地库与后端约定的保留名称。 */
 export const LOCAL_SERVER = 'MoviePilot Local'
 /** 仅在当前会话获准访问至少一个目录时展示导航。 */
 export const hasLocalLibrary = ref(false)
+/** 已挂载的非内置媒体服务器（Emby、绿联、飞牛等）。 */
+export const hasMountedMediaServer = ref(false)
+/** 挂载了任一媒体库（本地库或媒体服务器）就展示媒体库导航。 */
+export const hasMediaLibrary = computed(() => hasLocalLibrary.value || hasMountedMediaServer.value)
 /** 仪表板媒体库、最近入库与继续观看共享的媒体服务器筛选值（空字符串代表全部服务器）。 */
 export const dashboardMediaServer = ref('')
 
@@ -68,14 +72,22 @@ export function setLocalLibraryVisible(visible: boolean): void {
   hasLocalLibrary.value = visible
 }
 
+/** 应用已挂载媒体服务器的可用性，供媒体库导航显隐使用。 */
+export function setMountedMediaServerVisible(visible: boolean): void {
+  visibilityRevision++
+  hasMountedMediaServer.value = visible
+}
+
 /** 在身份变化或页面重新可见时核对本人权限，晚到的响应不能覆盖刚保存的总开关。 */
 export async function refreshLocalLibraryVisibility(
   clients: () => Promise<{ name: string; type: string }[]>,
 ): Promise<void> {
   const revision = ++visibilityRevision
   const rows = await clients()
-  if (visibilityRevision === revision)
+  if (visibilityRevision === revision) {
     setLocalLibraryVisible(rows.some(row => row.name === LOCAL_SERVER && row.type === 'local'))
+    hasMountedMediaServer.value = rows.some(row => row.name !== LOCAL_SERVER || row.type !== 'local')
+  }
 }
 
 /** 判断目标服务器是否为内置本地媒体库。 */

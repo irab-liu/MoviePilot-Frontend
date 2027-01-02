@@ -1,5 +1,11 @@
 <script lang="ts" setup>
-import { hasLocalLibrary, refreshLocalLibraryVisibility, setLocalLibraryVisible } from '@/utils/localLibrary'
+import {
+  hasLocalLibrary,
+  hasMediaLibrary,
+  refreshLocalLibraryVisibility,
+  setLocalLibraryVisible,
+  setMountedMediaServerVisible,
+} from '@/utils/localLibrary'
 import { listMediaServerClients } from '@/api/mediaServer'
 
 import VerticalNavSectionTitle from '@/@layouts/components/VerticalNavSectionTitle.vue'
@@ -558,7 +564,7 @@ function rebuildSidebarMenus() {
 }
 
 let sidebarMenusMounted = false
-watch([hasLocalLibrary, () => pluginSidebarNavStore.items, userPermissions], () => {
+watch([hasLocalLibrary, hasMediaLibrary, () => pluginSidebarNavStore.items, userPermissions], () => {
   if (sidebarMenusMounted) rebuildSidebarMenus()
 })
 
@@ -598,6 +604,7 @@ watch(
   [() => userStore.userID, () => hasPermission(userPermissions.value, 'library')],
   ([id, canBrowse], _old, onCleanup) => {
     setLocalLibraryVisible(false)
+    setMountedMediaServerVisible(false)
     if (!canBrowse || typeof id !== 'number' || id < 0) return
     /** 从其他设备或标签页修改总开关后，回到当前标签时重新核对服务。 */
     function refreshVisibility() {
@@ -607,6 +614,7 @@ watch(
     onCleanup(() => {
       document.removeEventListener('visibilitychange', refreshVisibility)
       setLocalLibraryVisible(false)
+      setMountedMediaServerVisible(false)
     })
     refreshVisibility()
   },

@@ -216,10 +216,16 @@ const serverTitle = computed(() => (isLocalScope.value ? t('localLibrary.sourceL
 async function loadServerChoices() {
   try {
     const clients = await listMediaServerClients()
+    const local = clients.filter(client => client.type === 'local')
+    const others = clients.filter(client => client.type !== 'local')
     serverChoices.value = [
-      { title: t('localLibrary.sourceLocalFull'), value: LOCAL_SERVER },
-      ...clients.filter(client => client.type !== 'local').map(client => ({ title: client.name, value: client.name })),
+      ...local.map(() => ({ title: t('localLibrary.sourceLocalFull'), value: LOCAL_SERVER })),
+      ...others.map(client => ({ title: client.name, value: client.name })),
     ]
+    // 没有内置本地库时默认进入第一个可用媒体服务器，避免停留在空来源上。
+    if (!local.length && !route.query.server && others.length) {
+      void router.replace({ path: base, query: { server: others[0].name } })
+    }
   } catch {
     // 服务器列表读取失败时保留空菜单，不影响当前浏览。
   }

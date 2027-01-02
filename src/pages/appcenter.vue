@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { hasLocalLibrary } from '@/utils/localLibrary'
+import { hasLocalLibrary, hasMediaLibrary } from '@/utils/localLibrary'
 import { NavMenu } from '@/@layouts/types'
 import { getNavMenus } from '@/router/i18n-menu'
 import { useGlobalSettingsStore, usePluginSidebarNavStore, useUserStore } from '@/stores'
@@ -89,6 +89,7 @@ let appGroupsMounted = false
 watch(
   [
     hasLocalLibrary,
+    hasMediaLibrary,
     () => pluginSidebarNavStore.items,
     userPermissions,
     () => globalSettingsStore.globalSettings.MUSIC_ENABLE,

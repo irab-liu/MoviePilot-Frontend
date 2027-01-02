@@ -10,6 +10,7 @@ import {
   formatVideoResolution,
   formatVideoResolutionTier,
   hasLocalLibrary,
+  hasMountedMediaServer,
   LOCAL_SERVER,
   localResource,
   mediaServerResource,
@@ -39,6 +40,7 @@ describe('本地媒体库', () => {
     calls.get.mockReset()
     calls.post.mockReset()
     hasLocalLibrary.value = false
+    hasMountedMediaServer.value = false
     closeGlobalAudioPlayer()
   })
 
@@ -464,6 +466,15 @@ describe('本地媒体库', () => {
     expect(menu?.icon).toBe('mdi-play-box-multiple-outline')
     expect(menu?.icon).not.toBe('mdi-movie-open-outline')
     expect(menu?.tabs?.map(tab => tab.tab)).toEqual(['browse', 'playing', 'favorites'])
+  })
+
+  it('仅挂载媒体服务器时不依赖本地库也显示媒体库菜单', () => {
+    const t = ((key: string) => key) as never
+    hasLocalLibrary.value = false
+    hasMountedMediaServer.value = true
+    expect(getNavMenus(t).some(item => item.to === '/media-library/local')).toBe(true)
+    hasMountedMediaServer.value = false
+    expect(getNavMenus(t).some(item => item.to === '/media-library/local')).toBe(false)
   })
 
   it('使用授权库的编号下钻剧集、分季与内嵌单集列表并保留分页条件', async () => {

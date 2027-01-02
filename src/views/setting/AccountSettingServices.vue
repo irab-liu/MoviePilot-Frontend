@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import api from '@/api'
 import { getSharedConfiguration } from '@/api/configuration'
+import { listMediaServerClients } from '@/api/mediaServer'
 import type { DownloaderConf, MediaServerConf } from '@/api/types'
 import DownloaderCard from '@/components/cards/DownloaderCard.vue'
 import MediaServerCard from '@/components/cards/MediaServerCard.vue'
@@ -8,6 +9,7 @@ import { useModuleCatalog } from '@/composables/useModuleCatalog'
 import { useSilentSettingRefresh } from '@/composables/useSilentSettingRefresh'
 import type { NativeStandaloneMenuBinding } from '@/native/standalone'
 import { isMusicEnabled } from '@/utils/musicFeature'
+import { refreshLocalLibraryVisibility } from '@/utils/localLibrary'
 import LocalLibrarySettings from '@/views/setting/LocalLibrarySettings.vue'
 import SettingSectionCard from '@/views/setting/components/SettingSectionCard.vue'
 import { useToast } from 'vue-toastification'
@@ -83,6 +85,8 @@ async function loadMediaServerSetting() {
   try {
     const result = await api.get<{ value?: MediaServerConf[] }>('system/setting/MediaServers')
     mediaServers.value = result.value ?? []
+    // 媒体库导航按已挂载的媒体服务器显隐，读取后同步一次，避免要刷新页面才出现入口。
+    await refreshLocalLibraryVisibility(listMediaServerClients).catch(() => {})
   } catch (error) {
     console.log(error)
   }

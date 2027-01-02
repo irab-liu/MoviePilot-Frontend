@@ -1,4 +1,4 @@
-import { hasLocalLibrary } from '@/utils/localLibrary'
+import { hasMediaLibrary } from '@/utils/localLibrary'
 import type { NavMenu, NavMenuTabItem } from '@/@layouts/types'
 import type { Composer } from 'vue-i18n'
 import { PERMISSION_FEATURE } from '@/utils/permission'
@@ -75,7 +75,7 @@ export function getNavMenus(t: Composer['t']): NavMenu[] {
             tabs: getDiscoverTabs(),
           } as NavMenu,
         ]),
-    ...(hasLocalLibrary.value
+    ...(hasMediaLibrary.value
       ? [
           {
             title: t('navItems.mediaInfo'),
